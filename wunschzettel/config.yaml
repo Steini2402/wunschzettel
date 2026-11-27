@@ -1,0 +1,27 @@
+name: Wunschzettel
+slug: wunschzettel
+version: "1.0.0"
+description: Gemeinsame Wunschlisten mit persistentem SQLite-Speicher
+url: https://github.com/Steini2402/wunschzettel
+stage: stable
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: application
+boot: auto
+init: false
+homeassistant_api: false
+hassio_api: false
+ingress: true
+ingress_port: 3000
+panel_icon: mdi:gift-outline
+panel_title: Wunschzettel
+ports:
+  3000/tcp: 3000
+ports_description:
+  3000/tcp: Weboberfläche des Wunschzettels
+map:
+  - data:rw
+options: {}
+schema: {}
