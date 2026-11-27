@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f0">
+  <title>Wunschzettel</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="brand"><div class="brand-icon" aria-hidden="true">🎁</div><div><p class="eyebrow">Gemeinsam Freude schenken</p><h1>Wunschzettel</h1></div></header>
+    <section id="home" class="card intro" hidden>
+      <h2>Wünsche teilen. Doppelte Geschenke vermeiden.</h2>
+      <p>Erstelle einen Wunschzettel und teile den Link mit Familie und Freunden. Alle sehen sofort, welche Wünsche noch offen sind.</p>
+      <form id="create-form" class="form-row"><label class="sr-only" for="list-name">Name für den Wunschzettel</label><input id="list-name" maxlength="80" placeholder="Zum Beispiel: Mias Wunschzettel" required><button class="button primary">Wunschzettel erstellen</button></form>
+      <p class="fine-print">Du bekommst einen Link zum Teilen und einen privaten Verwaltungslink. Bewahre den Verwaltungslink gut auf.</p>
+    </section>
+    <section id="list-view" class="card" hidden>
+      <div class="list-heading"><div><p class="eyebrow" id="list-label">Wunschzettel</p><h2 id="list-name-heading"></h2></div><button id="copy-share" class="button secondary" type="button">Link kopieren</button></div>
+      <p id="status-note" class="notice" hidden></p>
+      <form id="add-form" class="form-row" hidden><label class="sr-only" for="wish-input">Neuen Wunsch</label><input id="wish-input" maxlength="200" placeholder="Neuen Wunsch hinzufügen" required><button class="button primary">Hinzufügen</button></form>
+      <ul id="wish-list" class="wish-list"></ul>
+      <p id="empty-state" class="empty-state" hidden>Noch keine Wünsche eingetragen.</p>
+      <p class="fine-print" id="list-help">Tippe auf „Ich schenke das“, um einen Wunsch zu übernehmen. Die Liste aktualisiert sich automatisch.</p>
+    </section>
+    <section id="created" class="card" hidden>
+      <div class="success-icon">✓</div><h2>Dein Wunschzettel ist bereit!</h2><p>Teile den ersten Link mit allen, die Wünsche ansehen und übernehmen sollen. Den zweiten Link brauchst nur du zur Verwaltung.</p>
+      <label class="field-label" for="share-url">Link zum Teilen</label><div class="copy-row"><input id="share-url" readonly><button class="button secondary copy-button" data-copy="share-url">Kopieren</button></div>
+      <label class="field-label" for="manage-url">Privater Verwaltungslink</label><div class="copy-row"><input id="manage-url" readonly><button class="button secondary copy-button" data-copy="manage-url">Kopieren</button></div>
+      <p class="fine-print warning">Wer den Verwaltungslink besitzt, kann Wünsche hinzufügen, löschen und Übernahmen zurücksetzen. Teile ihn nicht öffentlich.</p>
+      <a id="open-manage" class="button primary full-button">Wünsche eintragen</a>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+    <footer>Einfach teilen, gemeinsam schenken. <span>♥</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
