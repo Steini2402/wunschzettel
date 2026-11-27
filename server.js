@@ -92,6 +92,7 @@ app.delete('/api/lists/:slug/wishes/:id', requireManager, (req, res) => {
 
 app.get('/w/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/manage/:slug/:token', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get('/witze', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'witze.html')));
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.listen(port, '0.0.0.0', () => console.log(`Wunschzettel läuft auf Port ${port}`));

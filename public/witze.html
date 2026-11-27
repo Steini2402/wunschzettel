@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f0">
+  <title>Zufallslacher – Wunschzettel</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #302a28; background: #fff9f0; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 1.25rem; background: radial-gradient(ellipse at 15% 0%, #f9e9d8 0, transparent 38%), #fff9f0; }
+    main { width: min(100%, 38rem); padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid #eee5dc; border-radius: 1.25rem; background: #fffdf9; box-shadow: 0 1rem 3rem #302a2812; text-align: center; }
+    .icon { font-size: 2.5rem; }
+    h1 { margin: .35rem 0; font-size: clamp(1.8rem, 6vw, 2.5rem); }
+    .intro, .back { color: #766d69; }
+    #joke { min-height: 5rem; margin: 2rem 0; font-size: 1.25rem; line-height: 1.65; white-space: pre-line; }
+    button { border: 0; border-radius: .7rem; padding: .85rem 1.2rem; background: #b94f39; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #963d2c; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #302a28; outline-offset: 3px; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #error { color: #a52c22; }
+    .back { display: inline-block; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="icon" aria-hidden="true">😄</div>
+    <h1>Zufallslacher</h1>
+    <p class="intro">Ein Klick, ein Witz – hoffentlich ein guter!</p>
+    <p id="joke" aria-live="polite">Lade einen Witz …</p>
+    <p id="error" role="alert" hidden></p>
+    <button id="new-joke" type="button">Neuen Witz holen</button>
+    <br>
+    <a class="back" href="/">Zurück zum Wunschzettel</a>
+  </main>
+  <script>
+    const jokeText = document.querySelector('#joke');
+    const errorText = document.querySelector('#error');
+    const button = document.querySelector('#new-joke');
+
+    async function loadJoke() {
+      button.disabled = true;
+      errorText.hidden = true;
+      jokeText.textContent = 'Suche einen Witz …';
+      try {
+        const response = await fetch('https://v2.jokeapi.dev/joke/Any?lang=de&safe-mode');
+        if (!response.ok) throw new Error('Der Witzdienst ist gerade nicht erreichbar.');
+        const joke = await response.json();
+        if (joke.error) throw new Error('Der Witzdienst konnte keinen Witz liefern.');
+        jokeText.textContent = joke.type === 'twopart' ? `${joke.setup}\n\n${joke.delivery}` : joke.joke;
+      } catch {
+        jokeText.textContent = '';
+        errorText.textContent = 'Witz konnte nicht geladen werden. Bitte prüfe deine Internetverbindung und versuche es erneut.';
+        errorText.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    button.addEventListener('click', loadJoke);
+    loadJoke();
+  </script>
+</body>
+</html>
