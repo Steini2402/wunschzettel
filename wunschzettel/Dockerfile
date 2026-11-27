@@ -23,4 +23,7 @@ COPY run.sh /run.sh
 RUN chmod a+x /run.sh
 
 EXPOSE 3000
-ENTRYPOINT ["/run.sh"]
+
+# Keep the Home Assistant base image's /init entrypoint so s6-overlay sets up
+# the environment required by with-contenv and bashio in run.sh.
+CMD ["/run.sh"]
