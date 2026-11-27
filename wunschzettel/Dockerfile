@@ -2,7 +2,7 @@ ARG BUILD_FROM
 FROM ${BUILD_FROM}
 
 # Bump on every add-on release to ensure Home Assistant rebuilds the app source layer.
-ARG APP_REVISION=1.0.6
+ARG APP_REVISION=1.0.7
 
 ENV DATA_DIR=/data \
     NODE_ENV=production

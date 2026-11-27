@@ -14,77 +14,6 @@ function showError(message) {
   window.setTimeout(() => { errorBox.hidden = true; }, 5000);
 }
 
-function initWorldClock() {
-  const clockList = $('#clock-list');
-  const form = $('#timezone-form');
-  const select = $('#timezone-select');
-  const defaults = ['Europe/Berlin', 'America/New_York', 'Asia/Tokyo'];
-  let zones;
-  try {
-    const saved = JSON.parse(localStorage.getItem('wunschzettel-timezones') || 'null');
-    zones = Array.isArray(saved) && saved.length ? saved.filter(zone => typeof zone === 'string') : defaults;
-  } catch {
-    zones = defaults;
-  }
-
-  function renderClocks() {
-    const now = new Date();
-    clockList.replaceChildren();
-    zones.forEach(zone => {
-      const card = document.createElement('article');
-      card.className = 'clock-card';
-      const label = document.createElement('div');
-      label.className = 'clock-zone';
-      try {
-        label.textContent = new Intl.DateTimeFormat('de-DE', { timeZone: zone, timeZoneName: 'long' }).formatToParts(now).find(part => part.type === 'timeZoneName')?.value || zone;
-      } catch {
-        label.textContent = zone;
-      }
-      const time = document.createElement('time');
-      time.className = 'clock-time';
-      time.dateTime = now.toISOString();
-      try {
-        time.textContent = new Intl.DateTimeFormat('de-DE', { timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
-      } catch {
-        time.textContent = '--:--:--';
-      }
-      const date = document.createElement('div');
-      date.className = 'clock-date';
-      try {
-        date.textContent = new Intl.DateTimeFormat('de-DE', { timeZone: zone, weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' }).format(now);
-      } catch {
-        date.textContent = '';
-      }
-      const remove = document.createElement('button');
-      remove.className = 'clock-remove';
-      remove.type = 'button';
-      remove.textContent = 'Entfernen';
-      remove.setAttribute('aria-label', `Zeitzone ${zone} entfernen`);
-      remove.addEventListener('click', () => {
-        zones = zones.filter(item => item !== zone);
-        saveZones();
-        renderClocks();
-      });
-      card.append(label, time, date, remove);
-      clockList.append(card);
-    });
-  }
-
-  function saveZones() {
-    try { localStorage.setItem('wunschzettel-timezones', JSON.stringify(zones)); } catch { /* Storage is optional. */ }
-  }
-
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    const zone = select.value;
-    if (!zones.includes(zone)) zones.push(zone);
-    saveZones();
-    renderClocks();
-  });
-  renderClocks();
-  window.setInterval(renderClocks, 1000);
-}
-
 async function request(url, options = {}) {
   const response = await fetch(url, {
     ...options,
@@ -178,7 +107,6 @@ async function renderList() {
   } catch (e) { showError(e.message); }
 }
 
-initWorldClock();
 if (mode === 'home') {
   home.hidden = false;
   $('#create-form').addEventListener('submit', async event => {
