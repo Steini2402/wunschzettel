@@ -1,17 +1,11 @@
-Diese Version ist als Home-Assistant-OS-Add-on konzipiert.
+# Wunschzettel Home Assistant Add-on
+
+Home Assistant builds the add-on using this directory as its build context. The Dockerfile downloads the application sources (`package.json`, `server.js`, and `public/`) from the repository root during the build.
 
 ## Installation
 
-1. In Home Assistant als lokales Add-on-Repository anlegen oder diesen Ordner mit dem Repository des Wunschzettels synchronisieren.
-2. Als lokales Add-on-Repository auswählen:
-   - **Einstellungen** → **Add-ons** → **Add-on Store**
-   - Menü oben rechts → **Repositories**
-   - `https://github.com/Steini2402/wunschzettel` eintragen
-3. Das Add-on **Wunschzettel** installieren und starten.
-4. Über die Seitenleiste oder **Öffnen in Weboberfläche** starten.
+1. In Home Assistant, add `https://github.com/Steini2402/wunschzettel` as an add-on repository.
+2. Install and start **Wunschzettel**.
+3. Open it from the sidebar or select **Open Web UI**.
 
-Die SQLite-Datenbank wird unter `/data/wunschzettel.sqlite` in einem persistenten Add-on-Datenordner gespeichert.
-
-## Optionen
-
-Aktuell sind keine benutzerkonfigurierbaren Optionen erforderlich.
+The SQLite database is stored persistently at `/data/wunschzettel.sqlite`.
