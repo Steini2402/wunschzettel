@@ -1,6 +1,6 @@
 name: Wunschzettel
 slug: wunschzettel
-version: "1.0.3"
+version: "1.0.4"
 description: Gemeinsame Wunschlisten mit persistentem SQLite-Speicher
 url: https://github.com/Steini2402/wunschzettel
 stage: stable
