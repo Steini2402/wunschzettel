@@ -1,8 +1,8 @@
 ARG BUILD_FROM
 FROM ${BUILD_FROM}
 
-# Change this value on each add-on release to invalidate the source-download layer.
-ARG APP_REVISION=b01c530d61919c8e73b1e7a2e5bd82b33d96671a
+# Bump on every add-on release to ensure Home Assistant rebuilds the app source layer.
+ARG APP_REVISION=1.0.6
 
 ENV DATA_DIR=/data \
     NODE_ENV=production
@@ -13,8 +13,8 @@ RUN apk add --no-cache nodejs npm python3 make g++ git && \
 WORKDIR /app
 
 # Home Assistant uses wunschzettel/ as the build context, not the repository
-# root. Download the latest app sources from the repository root instead of
-# COPYing files outside the build context. APP_REVISION busts the Docker cache.
+# root. Download the app from the repository root rather than COPYing files
+# outside the build context. APP_REVISION is used to invalidate this layer.
 RUN echo "Building app revision ${APP_REVISION}" && \
     git clone --depth 1 --branch main https://github.com/Steini2402/wunschzettel.git /tmp/wunschzettel && \
     cp /tmp/wunschzettel/package.json /app/package.json && \
