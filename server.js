@@ -28,6 +28,11 @@ db.exec(`
   );
 `);
 
+// Add the optional purchase link to existing databases without losing any wishes.
+if (!db.pragma('table_info(wishes)').some(column => column.name === 'buy_url')) {
+  db.exec('ALTER TABLE wishes ADD COLUMN buy_url TEXT');
+}
+
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -36,6 +41,17 @@ const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 const findList = slug => db.prepare('SELECT * FROM wishlists WHERE slug = ?').get(slug);
 const isManager = (list, token) => Boolean(list && token && crypto.timingSafeEqual(Buffer.from(list.manage_hash), Buffer.from(digest(token))));
 const cleanText = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+
+function cleanBuyUrl(value) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string' || value.length > 2048) return false;
+  try {
+    const parsed = new URL(value.trim());
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : false;
+  } catch {
+    return false;
+  }
+}
 
 function requireManager(req, res, next) {
   const list = findList(req.params.slug);
@@ -57,7 +73,7 @@ app.post('/api/lists', (req, res) => {
 app.get('/api/lists/:slug', (req, res) => {
   const list = findList(req.params.slug);
   if (!list) return res.status(404).json({ error: 'Wunschzettel nicht gefunden.' });
-  const wishes = db.prepare('SELECT id, text, claimed FROM wishes WHERE wishlist_id = ? ORDER BY id').all(list.id);
+  const wishes = db.prepare('SELECT id, text, claimed, buy_url AS buyUrl FROM wishes WHERE wishlist_id = ? ORDER BY id').all(list.id);
   const managed = isManager(list, req.get('x-manage-token'));
   res.json({ name: list.name, wishes, managed });
 });
@@ -65,8 +81,10 @@ app.get('/api/lists/:slug', (req, res) => {
 app.post('/api/lists/:slug/wishes', requireManager, (req, res) => {
   const text = cleanText(req.body?.text);
   if (!text || text.length > 200) return res.status(400).json({ error: 'Ein Wunsch darf 1 bis 200 Zeichen lang sein.' });
-  const result = db.prepare('INSERT INTO wishes (wishlist_id, text) VALUES (?, ?)').run(req.wishlist.id, text);
-  res.status(201).json({ id: Number(result.lastInsertRowid), text, claimed: 0 });
+  const buyUrl = cleanBuyUrl(req.body?.buyUrl);
+  if (buyUrl === false) return res.status(400).json({ error: 'Bitte einen gültigen Kauf-Link mit http:// oder https:// eingeben.' });
+  const result = db.prepare('INSERT INTO wishes (wishlist_id, text, buy_url) VALUES (?, ?, ?)').run(req.wishlist.id, text, buyUrl);
+  res.status(201).json({ id: Number(result.lastInsertRowid), text, claimed: 0, buyUrl });
 });
 
 // A conditional update ensures only one person can claim a wish, even if requests arrive together.
@@ -92,7 +110,6 @@ app.delete('/api/lists/:slug/wishes/:id', requireManager, (req, res) => {
 
 app.get('/w/:slug', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/manage/:slug/:token', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
-app.get('/witze', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'witze.html')));
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 app.listen(port, '0.0.0.0', () => console.log(`Wunschzettel läuft auf Port ${port}`));

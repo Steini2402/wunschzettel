@@ -7,7 +7,6 @@ const pathParts = location.pathname.split('/').filter(Boolean);
 const mode = pathParts[0] === 'w' ? 'public' : pathParts[0] === 'manage' ? 'manage' : 'home';
 const slug = mode === 'home' ? null : pathParts[1];
 const manageToken = mode === 'manage' ? pathParts[2] : null;
-let refreshTimer;
 
 function showError(message) {
   errorBox.textContent = message;
@@ -45,26 +44,58 @@ async function renderList() {
     for (const wish of data.wishes) {
       const item = document.createElement('li');
       item.className = `wish-item${wish.claimed ? ' claimed' : ''}`;
+      const details = document.createElement('div');
+      details.className = 'wish-details';
       const text = document.createElement('span');
       text.className = 'wish-text';
       text.textContent = wish.text;
-      item.append(text);
+      details.append(text);
+      if (wish.buyUrl) {
+        const buyLink = document.createElement('a');
+        buyLink.className = 'button tiny secondary';
+        buyLink.textContent = 'Bei Klick kaufen';
+        buyLink.href = wish.buyUrl;
+        buyLink.target = '_blank';
+        buyLink.rel = 'noopener noreferrer';
+        buyLink.style.display = 'inline-block';
+        buyLink.style.marginTop = '0.5rem';
+        details.append(buyLink);
+      }
+      item.append(details);
       if (data.managed) {
         if (wish.claimed) {
           const reset = document.createElement('button');
-          reset.className = 'button tiny secondary'; reset.textContent = 'Zurücksetzen'; reset.title = 'Übernahme zurücksetzen';
-          reset.addEventListener('click', async () => { try { await request(`/api/lists/${slug}/wishes/${wish.id}/reset`, { method: 'POST' }); await renderList(); } catch (e) { showError(e.message); } });
+          reset.className = 'button tiny secondary';
+          reset.textContent = 'Zurücksetzen';
+          reset.title = 'Übernahme zurücksetzen';
+          reset.addEventListener('click', async () => {
+            try { await request(`/api/lists/${slug}/wishes/${wish.id}/reset`, { method: 'POST' }); await renderList(); }
+            catch (e) { showError(e.message); }
+          });
           item.append(reset);
         }
         const remove = document.createElement('button');
-        remove.className = 'button tiny delete'; remove.textContent = 'Entfernen';
-        remove.addEventListener('click', async () => { try { await request(`/api/lists/${slug}/wishes/${wish.id}`, { method: 'DELETE' }); await renderList(); } catch (e) { showError(e.message); } });
+        remove.className = 'button tiny delete';
+        remove.textContent = 'Entfernen';
+        remove.addEventListener('click', async () => {
+          try { await request(`/api/lists/${slug}/wishes/${wish.id}`, { method: 'DELETE' }); await renderList(); }
+          catch (e) { showError(e.message); }
+        });
         item.append(remove);
       } else if (wish.claimed) {
-        const badge = document.createElement('span'); badge.className = 'badge'; badge.textContent = 'Wird geschenkt'; item.append(badge);
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = 'Wird geschenkt';
+        item.append(badge);
       } else {
-        const claim = document.createElement('button'); claim.className = 'button tiny claim'; claim.textContent = 'Ich schenke das';
-        claim.addEventListener('click', async () => { claim.disabled = true; try { await request(`/api/lists/${slug}/wishes/${wish.id}/claim`, { method: 'POST' }); await renderList(); } catch (e) { showError(e.message); await renderList(); } });
+        const claim = document.createElement('button');
+        claim.className = 'button tiny claim';
+        claim.textContent = 'Ich schenke das';
+        claim.addEventListener('click', async () => {
+          claim.disabled = true;
+          try { await request(`/api/lists/${slug}/wishes/${wish.id}/claim`, { method: 'POST' }); await renderList(); }
+          catch (e) { showError(e.message); }
+        });
         item.append(claim);
       }
       list.append(item);
@@ -81,7 +112,8 @@ if (mode === 'home') {
   home.hidden = false;
   $('#create-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const button = event.currentTarget.querySelector('button'); button.disabled = true;
+    const button = event.currentTarget.querySelector('button');
+    button.disabled = true;
     try {
       const result = await request('/api/lists', { method: 'POST', body: JSON.stringify({ name: $('#list-name').value }) });
       const shareUrl = `${location.origin}/w/${result.slug}`;
@@ -89,19 +121,29 @@ if (mode === 'home') {
       $('#share-url').value = shareUrl;
       $('#manage-url').value = manageUrl;
       $('#open-manage').href = manageUrl;
-      home.hidden = true; created.hidden = false;
+      home.hidden = true;
+      created.hidden = false;
     } catch (e) { showError(e.message); button.disabled = false; }
   });
   document.querySelectorAll('.copy-button').forEach(button => button.addEventListener('click', () => copyText($(`#${button.dataset.copy}`).value, button)));
 } else {
   renderList();
-  refreshTimer = window.setInterval(renderList, 5000);
+  window.setInterval(renderList, 5000);
   if (mode === 'manage') history.replaceState(null, '', `/manage/${slug}/${manageToken}`);
   $('#add-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const input = $('#wish-input'); const text = input.value.trim();
+    const input = $('#wish-input');
+    const buyInput = $('#wish-buy-url');
+    const text = input.value.trim();
     if (!text) return;
-    try { await request(`/api/lists/${slug}/wishes`, { method: 'POST', body: JSON.stringify({ text }) }); input.value = ''; await renderList(); }
-    catch (e) { showError(e.message); }
+    try {
+      await request(`/api/lists/${slug}/wishes`, {
+        method: 'POST',
+        body: JSON.stringify({ text, buyUrl: buyInput.value.trim() })
+      });
+      input.value = '';
+      buyInput.value = '';
+      await renderList();
+    } catch (e) { showError(e.message); }
   });
 }

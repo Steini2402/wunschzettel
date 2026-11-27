@@ -13,13 +13,17 @@
     <section id="home" class="card intro" hidden>
       <h2>Wünsche teilen. Doppelte Geschenke vermeiden.</h2>
       <p>Erstelle einen Wunschzettel und teile den Link mit Familie und Freunden. Alle sehen sofort, welche Wünsche noch offen sind.</p>
-      <form id="create-form" class="form-row"><label class="sr-only" for="list-name">Name für den Wunschzettel</label><input id="list-name" maxlength="80" placeholder="Zum Beispiel: Mias Wunschzettel" required><button class="button primary">Wunschzettel erstellen</button></form>
+      <form id="create-form" class="form-row"><label class="sr-only" for="list-name">Name für den Wunschzettel</label><input id="list-name" maxlength="80" placeholder="Zum Beispiel: Mias Wunschzettel" required><button class="button primary" type="submit">Wunschzettel erstellen</button></form>
       <p class="fine-print">Du bekommst einen Link zum Teilen und einen privaten Verwaltungslink. Bewahre den Verwaltungslink gut auf.</p>
     </section>
     <section id="list-view" class="card" hidden>
       <div class="list-heading"><div><p class="eyebrow" id="list-label">Wunschzettel</p><h2 id="list-name-heading"></h2></div><button id="copy-share" class="button secondary" type="button">Link kopieren</button></div>
       <p id="status-note" class="notice" hidden></p>
-      <form id="add-form" class="form-row" hidden><label class="sr-only" for="wish-input">Neuen Wunsch</label><input id="wish-input" maxlength="200" placeholder="Neuen Wunsch hinzufügen" required><button class="button primary">Hinzufügen</button></form>
+      <form id="add-form" class="form-row" hidden>
+        <label class="sr-only" for="wish-input">Neuen Wunsch</label><input id="wish-input" maxlength="200" placeholder="Neuen Wunsch hinzufügen" required>
+        <label class="sr-only" for="wish-buy-url">Kauf-Link (optional)</label><input id="wish-buy-url" type="url" maxlength="2048" placeholder="Kauf-Link (optional, https://…)" autocomplete="url">
+        <button class="button primary" type="submit">Hinzufügen</button>
+      </form>
       <ul id="wish-list" class="wish-list"></ul>
       <p id="empty-state" class="empty-state" hidden>Noch keine Wünsche eingetragen.</p>
       <p class="fine-print" id="list-help">Tippe auf „Ich schenke das“, um einen Wunsch zu übernehmen. Die Liste aktualisiert sich automatisch.</p>
