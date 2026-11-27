@@ -9,9 +9,10 @@ RUN apk add --no-cache nodejs npm python3 make g++ git && \
 
 WORKDIR /app
 
-# Home Assistant builds from the add-on directory only. Fetch the app source
-# from the repository root because server.js and public/ live there.
-RUN git clone --depth 1 https://github.com/Steini2402/wunschzettel.git /tmp/wunschzettel && \
+# Home Assistant uses wunschzettel/ as the build context, not the repository
+# root. Download the app from the repository root instead of COPYing files
+# that are outside the build context.
+RUN git clone --depth 1 --branch main https://github.com/Steini2402/wunschzettel.git /tmp/wunschzettel && \
     cp /tmp/wunschzettel/package.json /app/package.json && \
     cp /tmp/wunschzettel/server.js /app/server.js && \
     cp -R /tmp/wunschzettel/public /app/public && \
